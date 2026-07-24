@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming Soon</title>
+  <meta name="description" content="Something great is on the way. Stay tuned." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <main class="container">
+    <div class="badge">🚀 Launching Soon</div>
+
+    <h1 class="title">Something <span class="gradient">amazing</span><br />is coming.</h1>
+
+    <p class="subtitle">
+      We're putting the finishing touches on something special.
+      Leave your email and be the first to know when we go live.
+    </p>
+
+    <form class="notify" id="notify-form" novalidate>
+      <input
+        type="email"
+        id="email"
+        class="input"
+        placeholder="you@example.com"
+        aria-label="Email address"
+        required
+      />
+      <button type="submit" class="btn">Notify me</button>
+    </form>
+    <p class="form-msg" id="form-msg" role="status"></p>
+
+    <div class="countdown" id="countdown" aria-label="Countdown to launch">
+      <div class="unit"><span class="num" id="days">00</span><span class="label">Days</span></div>
+      <div class="unit"><span class="num" id="hours">00</span><span class="label">Hours</span></div>
+      <div class="unit"><span class="num" id="minutes">00</span><span class="label">Minutes</span></div>
+      <div class="unit"><span class="num" id="seconds">00</span><span class="label">Seconds</span></div>
+    </div>
+
+    <div class="socials" aria-label="Social links">
+      <a href="#" aria-label="Twitter">Twitter</a>
+      <a href="#" aria-label="Instagram">Instagram</a>
+      <a href="#" aria-label="LinkedIn">LinkedIn</a>
+    </div>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> AC. All rights reserved.</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
