@@ -1,12 +1,27 @@
-# AC-frontend
+# AC-frontend — AADI
 
-A minimalist **Coming Soon** landing page built with plain HTML, CSS, and JavaScript — no build step, no dependencies.
+Landing page for **AADI (Art, Architecture, Design India)**, built to match the
+`Data/Website Work.pdf` design. Plain HTML, CSS and JavaScript — no build step,
+no dependencies, no external requests.
 
-## Features
+## Sections
 
-- Clean, minimalist dark layout with large centered text
-- Fully responsive (mobile → desktop)
-- Zero dependencies — just open `index.html`
+| Section | Content |
+|---------|---------|
+| Header | AADI logo, tagline, nav (About us / Workshops / Exhibitions / Publications), social icons |
+| Hero | "An initiative dedicated to Indian architecture, craft and design." over the measured-drawing artwork |
+| About us | Six-point mission list + staggered image cards (workshops, on-site documentation, research & publications, exhibitions) |
+| Research | Publication list (1992–2019), "Browse and Buy Now!" call to action, two book covers |
+| Our Speakers | Scrollable carousel — Lucien Le Grange, Rahul Mehrotra, Snehanshu Mukherjee |
+| Contact Us | Email, phone, business hours, newsletter sign-up, address, social links |
+
+## Behaviour
+
+- Sticky header with a scroll shadow and a mobile menu
+- Speakers carousel: arrow buttons, drag/swipe scroll, scroll snapping
+- Newsletter form with client-side validation (no backend yet — see below)
+- Reveal-on-scroll animations, disabled under `prefers-reduced-motion`
+- Responsive from 320px up; two-column layouts collapse at 900px
 
 ## Usage
 
@@ -24,8 +39,20 @@ Then visit `http://localhost:8000`.
 
 ## Files
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
 | `index.html` | Page markup |
-| `styles.css` | Styling |
-| `script.js` | Footer year |
+| `styles.css` | Styling and responsive rules |
+| `script.js` | Nav, carousel, newsletter form, reveal animations |
+| `assets/img/` | Images extracted from the design PDF and optimised |
+| `assets/fonts/` | Poppins (Light / Regular / Medium / Bold), self-hosted |
+| `Data/` | Source design files (InDesign, PDF, original-resolution links) |
+
+## Notes
+
+- The newsletter form only validates and shows a confirmation message; wire
+  `#subscribeForm` to a mailing-list endpoint when one exists.
+- Social links point at generic Instagram/LinkedIn/WhatsApp URLs — swap in the
+  real handles.
+- The design's speaker carousel shows two extra faces at the edges; only three
+  speakers are named in the source document, so only those three are listed.

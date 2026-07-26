@@ -1,2 +1,6 @@
 node_modules/
 .DS_Store
+
+# Source design files (~106 MB InDesign/PDF originals) — assets/ holds the
+# web-optimised exports the site actually uses.
+Data/

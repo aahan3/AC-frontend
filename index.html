@@ -3,18 +3,213 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coming Soon</title>
-  <meta name="description" content="Something great is on the way." />
+  <title>AADI — Art, Architecture, Design India</title>
+  <meta name="description" content="AADI is an initiative dedicated to Indian architecture, craft and design — research, documentation, workshops, exhibitions and publications." />
+  <link rel="preload" href="assets/fonts/Poppins-Regular.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="container">
-    <p class="eyebrow">AC</p>
-    <h1 class="title">Coming<br />Soon</h1>
-    <p class="subtitle">Something great is on the way.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img class="brand__logo" src="assets/img/logo.png" alt="AADI" width="617" height="303" />
+        <span class="brand__tagline">Art, Architecture, Design India</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav" id="primaryNav" aria-label="Primary">
+        <ul class="nav__list">
+          <li><a href="#about">About us</a></li>
+          <li><a href="#workshops">Workshops</a></li>
+          <li><a href="#exhibitions">Exhibitions</a></li>
+          <li><a href="#research">Publications</a></li>
+        </ul>
+      </nav>
+
+      <ul class="socials socials--header">
+        <li>
+          <button class="icon-btn icon-btn--search" type="button" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          </button>
+        </li>
+        <li>
+          <a class="icon-btn" href="https://wa.me/912665648" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-3.7A7.6 7.6 0 1 1 8 19.1L4 20z"/><path d="M9 9c0 3 3 6 6 6 .9 0 1.4-.6 1.4-1.2l-1.8-.9-.9 1a6.7 6.7 0 0 1-2.6-2.6l1-.9-.9-1.8C10.6 7.6 9 8.1 9 9z" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="icon-btn" href="https://www.instagram.com/" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </a>
+        </li>
+        <li>
+          <a class="icon-btn" href="https://www.linkedin.com/" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5v8M6 6.2v.1M10.5 17.5v-8M10.5 13c0-2 1.2-3.2 2.9-3.2 1.7 0 2.6 1.1 2.6 3.2v4.5"/></svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__panel">
+        <div class="wrap">
+          <h1 class="hero__title">An initiative dedicated to <br />Indian architecture, craft <br />and design.</h1>
+        </div>
+        <img class="hero__art" src="assets/img/hero-drawing.jpg" alt="Measured drawing of an Indian palace elevation and section" width="2400" height="1365" />
+      </div>
+    </section>
+
+    <!-- About us -->
+    <section class="section about" id="about">
+      <div class="wrap about__grid">
+        <div class="about__text reveal">
+          <h2 class="section__title">About us</h2>
+          <ul class="bullets">
+            <li>Fostering a deeper understanding of these fields through research, documentation, workshops, exhibitions, panel discussions, conversations.</li>
+            <li>Producing publications designed to fill gaps in theoretical and documentary knowledge about Indian architecture.</li>
+            <li>Creating crucial resources that offer profound insights into both the rich heritage and current challenges of Indian design and architecture.</li>
+            <li>Nurturing the promising individuals through its scholarships and fellowships, which offer both financial support and encouragement.</li>
+            <li>Providing thoughtful guidance and solutions, it seeks to transform the challenges of creating harmonious living spaces into opportunities for enhancing environments and enriching lives.</li>
+            <li>Assisting local public bodies including government and non-government agencies to formulate policies, evolve appropriate methodology and adopt suitable strategies to problems related to art, architecture and design.</li>
+          </ul>
+        </div>
+
+        <div class="about__cards">
+          <figure class="card reveal" id="workshops">
+            <img src="assets/img/card-workshops.jpg" alt="Participants of an AADI documentation workshop" width="900" height="959" loading="lazy" />
+            <figcaption>Immersive educational workshops</figcaption>
+          </figure>
+          <figure class="card reveal" data-delay="1">
+            <img src="assets/img/card-documentation.jpg" alt="Hand-drawn measured drawings made on site" width="900" height="970" loading="lazy" />
+            <figcaption>Teaching architecture via on site documentation</figcaption>
+          </figure>
+          <figure class="card reveal" data-delay="1">
+            <img src="assets/img/card-publications.jpg" alt="Mehrangarh: An Ensemble of Poetic Spaces publication" width="900" height="960" loading="lazy" />
+            <figcaption>Research and Publications</figcaption>
+          </figure>
+          <figure class="card reveal" data-delay="2" id="exhibitions">
+            <img src="assets/img/card-exhibitions.jpg" alt="Site plan drawing displayed at an AADI exhibition" width="900" height="964" loading="lazy" />
+            <figcaption>Exhibitions</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research -->
+    <section class="section research" id="research">
+      <div class="wrap research__grid">
+        <div class="research__panel reveal">
+          <h2 class="section__title">Research</h2>
+          <ul class="bullets">
+            <li>Mud Architecture of the Indian Desert (1992)</li>
+            <li>The Fort of Nagaur (1993)</li>
+            <li>Indian City in the Arid West (1994)</li>
+            <li>Architecture of the Indian Desert (2000)</li>
+            <li>Thematic Space in Indian Architecture (2002)</li>
+            <li>Architecture of a Royal Camp (2009)</li>
+            <li>Architecture: Conceptual to the Manifest (2012)</li>
+            <li>Conserving Architecture (2017)</li>
+            <li>Learning Architecture (2019)</li>
+            <li>Spatial Ecology of Water (2019).</li>
+          </ul>
+          <a class="btn" href="#contact">Browse and Buy Now!</a>
+        </div>
+
+        <div class="research__books">
+          <img class="reveal" src="assets/img/book-indian-desert.jpg" alt="Architecture of the Indian Desert by Kulbhushan Jain and Minakshi Jain" width="900" height="1190" loading="lazy" />
+          <img class="reveal" data-delay="1" src="assets/img/book-fatehpur-sikri.jpg" alt="Akbar's Intervention at Fatehpur-Sikri by Kulbhushan Jain" width="900" height="1261" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Speakers -->
+    <section class="section speakers" id="speakers">
+      <div class="wrap">
+        <div class="speakers__head">
+          <h2 class="section__title">Our Speakers</h2>
+          <div class="speakers__nav">
+            <button class="arrow" type="button" data-dir="-1" aria-label="Previous speakers">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+            </button>
+            <button class="arrow" type="button" data-dir="1" aria-label="Next speakers">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="speakers__track" id="speakersTrack" tabindex="0" aria-label="Speakers, scrollable">
+        <figure class="speaker reveal">
+          <img src="assets/img/speaker-legrange.jpg" alt="Lucien Le Grange" width="638" height="777" loading="lazy" />
+          <figcaption>Lucien Le Grange</figcaption>
+        </figure>
+        <figure class="speaker reveal" data-delay="1">
+          <img src="assets/img/speaker-mehrotra.jpg" alt="Rahul Mehrotra" width="700" height="853" loading="lazy" />
+          <figcaption>Rahul Mehrotra</figcaption>
+        </figure>
+        <figure class="speaker reveal" data-delay="2">
+          <img src="assets/img/speaker-mukherjee.jpg" alt="Snehanshu Mukherjee" width="468" height="592" loading="lazy" />
+          <figcaption>Snehanshu Mukherjee</figcaption>
+        </figure>
+      </div>
+    </section>
   </main>
 
-  <footer class="footer">© <span id="year"></span> AC</footer>
+  <!-- Contact -->
+  <footer class="footer" id="contact">
+    <div class="wrap footer__grid">
+      <div class="footer__main">
+        <h2 class="section__title section__title--light">Contact Us</h2>
+        <p class="footer__line"><strong>Email:</strong> <a href="mailto:aadicenter308@gmail.com">aadicenter308@gmail.com</a></p>
+        <p class="footer__line"><strong>Phone:</strong> <a href="tel:+917926641858">(079)26641858</a></p>
+        <p class="footer__line"><strong>Business Hours:</strong> Monday: Friday, 9:00 AM – 7:00 PM</p>
+
+        <p class="footer__note">Leave your email for updates regarding workshops and seminars!</p>
+        <form class="subscribe" id="subscribeForm" novalidate>
+          <label class="subscribe__label" for="subscribeEmail">E-mail</label>
+          <input class="subscribe__input" id="subscribeEmail" name="email" type="email" required
+                 autocomplete="email" placeholder="you@example.com" />
+          <button class="subscribe__submit" type="submit" aria-label="Subscribe">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p class="subscribe__status" id="subscribeStatus" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="footer__aside">
+        <address class="footer__address">
+          1 Bhoomi Apartment-15 Motinagar<br />
+          Society, Mahalaxmi, Paldi, Ahmedabad,<br />
+          Gujarat 380007
+        </address>
+        <p class="footer__note">Find out more by following us<br />on social media!</p>
+        <ul class="socials socials--footer">
+          <li>
+            <a class="icon-btn icon-btn--dark" href="https://www.instagram.com/" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>
+            </a>
+          </li>
+          <li>
+            <a class="icon-btn icon-btn--dark" href="https://www.linkedin.com/" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5v8M6 6.2v.1M10.5 17.5v-8M10.5 13c0-2 1.2-3.2 2.9-3.2 1.7 0 2.6 1.1 2.6 3.2v4.5"/></svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap footer__bottom">
+      <p>© <span id="year"></span> AADI — Art, Architecture, Design India</p>
+    </div>
+  </footer>
 
   <script src="script.js"></script>
 </body>
