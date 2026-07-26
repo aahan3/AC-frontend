@@ -29,16 +29,91 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeNav();
 });
 
-// Speakers carousel
+// Speakers carousel — advances on its own, and yields to the visitor
 const track = document.getElementById("speakersTrack");
+const cards = Array.from(track.querySelectorAll(".speaker"));
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const AUTOPLAY_MS = 3500;
+
+let autoplayTimer = null;
+let inView = false;
+
+// Aligns a card with the start of the track's content box.
+const goTo = (index) => {
+  const target = cards[(index + cards.length) % cards.length];
+  if (!target) return;
+  const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+  const delta =
+    target.getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
+  track.scrollBy({ left: delta, behavior: "smooth" });
+};
+
+const currentIndex = () => {
+  const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+  const left = track.getBoundingClientRect().left + pad;
+  let best = 0;
+  let bestGap = Infinity;
+  cards.forEach((card, i) => {
+    const gap = Math.abs(card.getBoundingClientRect().left - left);
+    if (gap < bestGap) {
+      bestGap = gap;
+      best = i;
+    }
+  });
+  return best;
+};
+
+const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+
+const advance = (dir) => {
+  if (dir > 0 && atEnd()) track.scrollTo({ left: 0, behavior: "smooth" });
+  else goTo(currentIndex() + dir);
+};
+
+const stopAutoplay = () => {
+  clearInterval(autoplayTimer);
+  autoplayTimer = null;
+};
+
+const startAutoplay = () => {
+  stopAutoplay();
+  if (reduceMotion.matches || document.hidden || !inView) return;
+  if (track.scrollWidth <= track.clientWidth + 4) return;
+  autoplayTimer = setInterval(() => advance(1), AUTOPLAY_MS);
+};
 
 document.querySelectorAll(".speakers__nav .arrow").forEach((btn) => {
   btn.addEventListener("click", () => {
-    const card = track.querySelector(".speaker");
-    const step = card ? card.getBoundingClientRect().width + 32 : track.clientWidth * 0.8;
-    track.scrollBy({ left: step * Number(btn.dataset.dir), behavior: "smooth" });
+    advance(Number(btn.dataset.dir));
+    startAutoplay(); // restart the clock so it does not jump straight after
   });
 });
+
+["mouseenter", "focusin", "pointerdown", "touchstart"].forEach((evt) =>
+  track.addEventListener(evt, stopAutoplay, { passive: true })
+);
+["mouseleave", "focusout", "touchend"].forEach((evt) =>
+  track.addEventListener(evt, startAutoplay, { passive: true })
+);
+
+document.addEventListener("visibilitychange", () =>
+  document.hidden ? stopAutoplay() : startAutoplay()
+);
+reduceMotion.addEventListener("change", startAutoplay);
+
+// Only run while the section is actually on screen
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(
+    ([entry]) => {
+      inView = entry.isIntersecting;
+      inView ? startAutoplay() : stopAutoplay();
+    },
+    { threshold: 0.25 }
+  ).observe(document.getElementById("speakers"));
+} else {
+  inView = true;
+  startAutoplay();
+}
 
 // Newsletter form
 const form = document.getElementById("subscribeForm");

@@ -407,9 +407,14 @@ ul { list-style: none; }
 
 .speakers__track {
   display: flex;
-  gap: clamp(1.25rem, 4vw, 3.5rem);
+  /* 235px cards on a 137px rhythm at 1366px, as in the design */
+  gap: clamp(1.25rem, 10vw, 8.5rem);
   margin-top: clamp(2rem, 4vw, 3.5rem);
-  padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  /* Track runs full-bleed; the inset lines the first card up with the page
+     content. scroll-padding keeps snapping from eating that inset. */
+  --track-pad: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
+  padding-inline: var(--track-pad);
+  scroll-padding-inline: var(--track-pad);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -417,8 +422,8 @@ ul { list-style: none; }
 .speakers__track::-webkit-scrollbar { display: none; }
 
 .speaker {
-  flex: 0 0 clamp(200px, 26vw, 300px);
-  scroll-snap-align: center;
+  flex: 0 0 clamp(180px, 17.2vw, 260px);
+  scroll-snap-align: start;
   text-align: center;
 }
 .speaker img {

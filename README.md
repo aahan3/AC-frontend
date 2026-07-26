@@ -12,13 +12,15 @@ no dependencies, no external requests.
 | Hero | "An initiative dedicated to Indian architecture, craft and design." over the measured-drawing artwork |
 | About us | Six-point mission list + staggered image cards (workshops, on-site documentation, research & publications, exhibitions) |
 | Research | Publication list (1992–2019), "Browse and Buy Now!" call to action, two book covers |
-| Our Speakers | Scrollable carousel — Lucien Le Grange, Rahul Mehrotra, Snehanshu Mukherjee |
+| Our Speakers | Auto-advancing carousel of all 11 speaker portraits |
 | Contact Us | Email, phone, business hours, newsletter sign-up, address, social links |
 
 ## Behaviour
 
 - Sticky header with a scroll shadow and a mobile menu
-- Speakers carousel: arrow buttons, drag/swipe scroll, scroll snapping
+- Speakers carousel: advances every 3.5s, pauses on hover, focus, touch, when
+  the section scrolls out of view or the tab is hidden, and under
+  `prefers-reduced-motion`; arrows and drag/swipe still work
 - Newsletter form with client-side validation (no backend yet — see below)
 - Reveal-on-scroll animations, disabled under `prefers-reduced-motion`
 - Responsive from 320px up; two-column layouts collapse at 900px
@@ -54,5 +56,7 @@ Then visit `http://localhost:8000`.
   `#subscribeForm` to a mailing-list endpoint when one exists.
 - Social links point at generic Instagram/LinkedIn/WhatsApp URLs — swap in the
   real handles.
-- The design's speaker carousel shows two extra faces at the edges; only three
-  speakers are named in the source document, so only those three are listed.
+- All 11 portraits from `Data/Speakers.zip` are in the carousel, but only three
+  are named in the source document. The other eight have an empty
+  `<figcaption>` with the source filename in a comment beside it — drop the
+  names in there.
