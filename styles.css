@@ -231,6 +231,17 @@ ul { list-style: none; }
   object-fit: cover;
 }
 
+.hero__title {
+  position: absolute;
+  left: 5.6%;
+  top: 7.9%;
+  right: 6%;
+  font-weight: 500;
+  font-size: clamp(0.9rem, 1.93vw, 31px);
+  line-height: 1.54;
+  letter-spacing: -0.005em;
+}
+
 /* Brick reveal: bricks are laid onto the drawing around the cursor on a
    canvas (see script.js) — hard edges, ragged outline, no glow. */
 .hero__brick {
