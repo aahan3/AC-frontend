@@ -18,6 +18,10 @@ no dependencies, no external requests.
 ## Behaviour
 
 - Sticky header with a scroll shadow and a mobile menu
+- Hero brick reveal: the cursor turns the drawn masonry terracotta. A
+  silhouette mask (`hero-brick-mask.png`, generated from the artwork by
+  keying out the blue sky) keeps the effect on the building only; it is off
+  for coarse pointers
 - Speakers carousel: advances every 3.5s, pauses on hover, focus, touch, when
   the section scrolls out of view or the tab is hidden, and under
   `prefers-reduced-motion`; arrows and drag/swipe still work

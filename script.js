@@ -29,6 +29,42 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeNav();
 });
 
+// Hero brick reveal — the cursor turns the drawn masonry terracotta
+const heroPanel = document.querySelector(".hero__panel");
+const brick = heroPanel && heroPanel.querySelector(".hero__brick");
+
+if (brick && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const cursor = { x: 0, y: 0 };
+  let pending = null;
+
+  const paint = () => {
+    pending = null;
+    brick.style.setProperty("--brick-x", `${cursor.x}px`);
+    brick.style.setProperty("--brick-y", `${cursor.y}px`);
+  };
+
+  const followCursor = (e) => {
+    const rect = heroPanel.getBoundingClientRect();
+    cursor.x = e.clientX - rect.left;
+    cursor.y = e.clientY - rect.top;
+  };
+
+  heroPanel.addEventListener("pointermove", (e) => {
+    followCursor(e);
+    if (pending === null) pending = requestAnimationFrame(paint);
+  });
+
+  heroPanel.addEventListener("pointerenter", (e) => {
+    followCursor(e);
+    paint();
+    heroPanel.classList.add("is-brick");
+  });
+
+  heroPanel.addEventListener("pointerleave", () => {
+    heroPanel.classList.remove("is-brick");
+  });
+}
+
 // Speakers carousel — advances on its own, and yields to the visitor
 const track = document.getElementById("speakersTrack");
 const cards = Array.from(track.querySelectorAll(".speaker"));

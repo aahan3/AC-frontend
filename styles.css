@@ -208,7 +208,8 @@ ul { list-style: none; }
 /* ---------- Hero ----------
    Geometry mirrors the source design (1366px artboard): the panel is the
    full-bleed artwork with ~14px page margins, and the headline sits on the
-   sky at 5.6% / 7.9% of the panel, 26px Poppins Medium on 40px leading. */
+   sky at 5.6% / 7.9% of the panel, 26px Poppins Medium on 40px leading.
+   The artwork file is stored pre-mirrored, the way the design places it. */
 .hero { padding: 0 clamp(0.7rem, 1vw, 1rem) clamp(3rem, 7vw, 6rem); }
 
 .hero__panel {
@@ -228,8 +229,54 @@ ul { list-style: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* The design places this drawing mirrored, so the sky clears the headline. */
-  transform: scaleX(-1);
+}
+
+/* Brick reveal: the same drawing tinted terracotta with brick coursing over
+   it, shown only where the cursor spotlight overlaps the building. The
+   silhouette mask (everything that is not sky) keeps it off the background. */
+@property --brick-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.hero__brick {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  --brick-x: 50%;
+  --brick-y: 50%;
+  --brick-r: 0px;
+  /* terracotta base, the drawing multiplied over it, brick coursing on top */
+  background-color: #b05e33;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg stroke='%2363331b' stroke-width='1.3' opacity='.55' fill='none'%3E%3Cpath d='M0 .65h48M0 12.65h48M24 .65v12M0 12.65v11.4M48 12.65v11.4'/%3E%3C/g%3E%3C/svg%3E"),
+    url("assets/img/hero-drawing.jpg");
+  background-size: 48px 24px, cover;
+  background-position: center, center;
+  background-blend-mode: multiply, multiply;
+  filter: saturate(1.12) contrast(1.04);
+  -webkit-mask-image:
+    radial-gradient(circle var(--brick-r) at var(--brick-x) var(--brick-y),
+      #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%),
+    url("assets/img/hero-brick-mask.png");
+  mask-image:
+    radial-gradient(circle var(--brick-r) at var(--brick-x) var(--brick-y),
+      #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%),
+    url("assets/img/hero-brick-mask.png");
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  transition: opacity 0.35s ease, --brick-r 0.35s ease;
+}
+
+.hero__panel.is-brick .hero__brick {
+  opacity: 1;
+  --brick-r: clamp(90px, 11vw, 170px);
 }
 
 .hero__title {
