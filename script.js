@@ -38,6 +38,8 @@ const brickCanvas = heroPanel && heroPanel.querySelector(".hero__brick");
 if (brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const ctx = brickCanvas.getContext("2d");
   const art = heroPanel.querySelector(".hero__art");
+  // Region traced by hand in Data/outline.png, intersected with the artwork's
+  // own silhouette. Alpha mask: destination-in composites on alpha.
   const silhouette = new Image();
   silhouette.src = "assets/img/hero-brick-mask.png";
 
@@ -69,7 +71,9 @@ if (brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").match
   const draw = () => {
     pending = null;
     ctx.clearRect(0, 0, box.w, box.h);
-    if (!live || !art.complete) return;
+    // Nothing is drawn until the silhouette is ready, so bricks can never
+    // land outside the outlined region on the first hover.
+    if (!live || !art.complete || !silhouette.complete) return;
 
     const firstRow = Math.floor((cursor.y - REACH) / BRICK_H) - 1;
     const lastRow = Math.ceil((cursor.y + REACH) / BRICK_H) + 1;
@@ -109,11 +113,9 @@ if (brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").match
     ctx.globalCompositeOperation = "multiply";
     ctx.drawImage(art, 0, 0, box.w, box.h);
 
-    // Building only — never the sky
-    if (silhouette.complete) {
-      ctx.globalCompositeOperation = "destination-in";
-      ctx.drawImage(silhouette, 0, 0, box.w, box.h);
-    }
+    // Clip to the outlined region — the built mass, never the sky
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(silhouette, 0, 0, box.w, box.h);
     ctx.restore();
   };
 
