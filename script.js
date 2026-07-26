@@ -32,10 +32,13 @@ document.addEventListener("keydown", (e) => {
 // Hero brick reveal — bricks are laid onto the drawing around the cursor.
 // Whole bricks appear or they do not, so the edge stays rough and masonry-like
 // instead of fading off like a spotlight.
+// Turned off for now: flip this to true to bring it back.
+const BRICK_REVEAL = false;
+
 const heroPanel = document.querySelector(".hero__panel");
 const brickCanvas = heroPanel && heroPanel.querySelector(".hero__brick");
 
-if (brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+if (BRICK_REVEAL && brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
   const ctx = brickCanvas.getContext("2d");
   const art = heroPanel.querySelector(".hero__art");
   // Region traced by hand in Data/outline.png, intersected with the artwork's

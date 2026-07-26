@@ -18,7 +18,8 @@ no dependencies, no external requests.
 ## Behaviour
 
 - Sticky header with a scroll shadow and a mobile menu
-- Hero brick reveal: the cursor lays terracotta bricks over the drawn masonry
+- Hero brick reveal (**currently off** — `BRICK_REVEAL` in `script.js`): the
+  cursor lays terracotta bricks over the drawn masonry
   on a canvas — whole bricks, staggered courses, open mortar joints and a
   ragged outline, with the drawing multiplied through so the line work stays
   readable. `hero-brick-mask.png` confines it to the built mass: the region is
