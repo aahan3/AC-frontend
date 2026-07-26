@@ -29,18 +29,96 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeNav();
 });
 
-// Hero brick reveal — the cursor turns the drawn masonry terracotta
+// Hero brick reveal — bricks are laid onto the drawing around the cursor.
+// Whole bricks appear or they do not, so the edge stays rough and masonry-like
+// instead of fading off like a spotlight.
 const heroPanel = document.querySelector(".hero__panel");
-const brick = heroPanel && heroPanel.querySelector(".hero__brick");
+const brickCanvas = heroPanel && heroPanel.querySelector(".hero__brick");
 
-if (brick && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+if (brickCanvas && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+  const ctx = brickCanvas.getContext("2d");
+  const art = heroPanel.querySelector(".hero__art");
+  const silhouette = new Image();
+  silhouette.src = "assets/img/hero-brick-mask.png";
+
+  const BRICK_W = 32;
+  const BRICK_H = 15;
+  const MORTAR = 2;
+  const REACH = 135; // px from the cursor that bricks can reach
+
   const cursor = { x: 0, y: 0 };
+  let box = { w: 0, h: 0 };
   let pending = null;
+  let live = false;
 
-  const paint = () => {
+  // Stable per-brick randomness, so a brick keeps its tone as you move over it
+  const noise = (col, row) => {
+    const n = Math.sin(col * 127.1 + row * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+
+  const resize = () => {
+    const rect = heroPanel.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    box = { w: rect.width, h: rect.height };
+    brickCanvas.width = Math.round(rect.width * dpr);
+    brickCanvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const draw = () => {
     pending = null;
-    brick.style.setProperty("--brick-x", `${cursor.x}px`);
-    brick.style.setProperty("--brick-y", `${cursor.y}px`);
+    ctx.clearRect(0, 0, box.w, box.h);
+    if (!live || !art.complete) return;
+
+    const firstRow = Math.floor((cursor.y - REACH) / BRICK_H) - 1;
+    const lastRow = Math.ceil((cursor.y + REACH) / BRICK_H) + 1;
+    const bricks = [];
+
+    for (let row = firstRow; row <= lastRow; row++) {
+      const offset = Math.abs(row % 2) === 1 ? BRICK_W / 2 : 0; // stagger courses
+      const firstCol = Math.floor((cursor.x - REACH - offset) / BRICK_W) - 1;
+      const lastCol = Math.ceil((cursor.x + REACH - offset) / BRICK_W) + 1;
+
+      for (let col = firstCol; col <= lastCol; col++) {
+        const x = col * BRICK_W + offset;
+        const y = row * BRICK_H;
+        const dx = x + BRICK_W / 2 - cursor.x;
+        const dy = y + BRICK_H / 2 - cursor.y;
+        // Ragged outline: each brick sets its own reach
+        const reach = REACH * (0.6 + noise(col, row) * 0.55);
+        if (Math.hypot(dx, dy) < reach) bricks.push({ x, y, tone: noise(col + 7, row - 3) });
+      }
+    }
+
+    if (!bricks.length) return;
+
+    ctx.save();
+    ctx.beginPath();
+    bricks.forEach(({ x, y }) =>
+      ctx.rect(x + MORTAR / 2, y + MORTAR / 2, BRICK_W - MORTAR, BRICK_H - MORTAR)
+    );
+    ctx.clip(); // mortar joints stay open, the drawing shows through them
+
+    bricks.forEach(({ x, y, tone }) => {
+      ctx.fillStyle = `hsl(${14 + tone * 9}, ${42 + tone * 10}%, ${41 + tone * 11}%)`;
+      ctx.fillRect(x, y, BRICK_W, BRICK_H);
+    });
+
+    // Keep the drawn line work legible through the brick
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(art, 0, 0, box.w, box.h);
+
+    // Building only — never the sky
+    if (silhouette.complete) {
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(silhouette, 0, 0, box.w, box.h);
+    }
+    ctx.restore();
+  };
+
+  const schedule = () => {
+    if (pending === null) pending = requestAnimationFrame(draw);
   };
 
   const followCursor = (e) => {
@@ -51,18 +129,26 @@ if (brick && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
 
   heroPanel.addEventListener("pointermove", (e) => {
     followCursor(e);
-    if (pending === null) pending = requestAnimationFrame(paint);
+    schedule();
   });
 
   heroPanel.addEventListener("pointerenter", (e) => {
     followCursor(e);
-    paint();
+    live = true;
     heroPanel.classList.add("is-brick");
+    draw();
   });
 
   heroPanel.addEventListener("pointerleave", () => {
+    live = false;
     heroPanel.classList.remove("is-brick");
+    schedule();
   });
+
+  resize();
+  silhouette.addEventListener("load", schedule);
+  if ("ResizeObserver" in window) new ResizeObserver(() => { resize(); draw(); }).observe(heroPanel);
+  else window.addEventListener("resize", () => { resize(); draw(); });
 }
 
 // Speakers carousel — advances on its own, and yields to the visitor

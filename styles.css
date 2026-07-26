@@ -231,64 +231,19 @@ ul { list-style: none; }
   object-fit: cover;
 }
 
-/* Brick reveal: the same drawing tinted terracotta with brick coursing over
-   it, shown only where the cursor spotlight overlaps the building. The
-   silhouette mask (everything that is not sky) keeps it off the background. */
-@property --brick-r {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
+/* Brick reveal: bricks are laid onto the drawing around the cursor on a
+   canvas (see script.js) — hard edges, ragged outline, no glow. */
 .hero__brick {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   opacity: 0;
-  --brick-x: 50%;
-  --brick-y: 50%;
-  --brick-r: 0px;
-  /* terracotta base, the drawing multiplied over it, brick coursing on top */
-  background-color: #b05e33;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cg stroke='%2363331b' stroke-width='1.3' opacity='.55' fill='none'%3E%3Cpath d='M0 .65h48M0 12.65h48M24 .65v12M0 12.65v11.4M48 12.65v11.4'/%3E%3C/g%3E%3C/svg%3E"),
-    url("assets/img/hero-drawing.jpg");
-  background-size: 48px 24px, cover;
-  background-position: center, center;
-  background-blend-mode: multiply, multiply;
-  filter: saturate(1.12) contrast(1.04);
-  -webkit-mask-image:
-    radial-gradient(circle var(--brick-r) at var(--brick-x) var(--brick-y),
-      #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%),
-    url("assets/img/hero-brick-mask.png");
-  mask-image:
-    radial-gradient(circle var(--brick-r) at var(--brick-x) var(--brick-y),
-      #000 0%, #000 62%, rgba(0, 0, 0, 0) 100%),
-    url("assets/img/hero-brick-mask.png");
-  -webkit-mask-size: 100% 100%, 100% 100%;
-  mask-size: 100% 100%, 100% 100%;
-  -webkit-mask-repeat: no-repeat, no-repeat;
-  mask-repeat: no-repeat, no-repeat;
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-  transition: opacity 0.35s ease, --brick-r 0.35s ease;
+  transition: opacity 0.2s ease;
 }
 
-.hero__panel.is-brick .hero__brick {
-  opacity: 1;
-  --brick-r: clamp(90px, 11vw, 170px);
-}
-
-.hero__title {
-  position: absolute;
-  left: 5.6%;
-  top: 7.9%;
-  right: 6%;
-  font-weight: 500;
-  font-size: clamp(0.9rem, 1.93vw, 31px);
-  line-height: 1.54;
-  letter-spacing: -0.005em;
-}
+.hero__panel.is-brick .hero__brick { opacity: 1; }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(18px); }
