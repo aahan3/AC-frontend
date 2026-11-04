@@ -11,18 +11,27 @@ window.addEventListener("scroll", onScroll, { passive: true });
 const navToggle = document.getElementById("navToggle");
 const nav = document.getElementById("primaryNav");
 
-const closeNav = () => {
-  nav.classList.remove("is-open");
-  navToggle.setAttribute("aria-expanded", "false");
+const setNav = (open) => {
+  nav.classList.toggle("is-open", open);
+  document.body.classList.toggle("is-nav-open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
 };
 
-navToggle.addEventListener("click", () => {
-  const open = nav.classList.toggle("is-open");
-  navToggle.setAttribute("aria-expanded", String(open));
+const closeNav = () => setNav(false);
+
+navToggle.addEventListener("click", (e) => {
+  e.stopPropagation();
+  setNav(!nav.classList.contains("is-open"));
 });
 
 nav.addEventListener("click", (e) => {
   if (e.target.closest("a")) closeNav();
+});
+
+document.addEventListener("click", (e) => {
+  if (!nav.classList.contains("is-open")) return;
+  if (e.target.closest("#primaryNav") || e.target.closest("#navToggle")) return;
+  closeNav();
 });
 
 document.addEventListener("keydown", (e) => {
@@ -157,22 +166,28 @@ if (BRICK_REVEAL && brickCanvas && window.matchMedia("(hover: hover) and (pointe
 }
 
 // Speakers carousel — advances on its own, and yields to the visitor
+const speakersSection = document.getElementById("speakers");
 const track = document.getElementById("speakersTrack");
 const cards = Array.from(track.querySelectorAll(".speaker"));
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const AUTOPLAY_MS = 3500;
+const AUTOPLAY_MS = 4000;
 
 let autoplayTimer = null;
+let autoplayDir = 1;
 let inView = false;
+let paused = false;
+let drag = null;
+let skipClick = false;
 
-// Aligns a card with the start of the track's content box.
-const goTo = (index) => {
+const prefersReduced = () => reduceMotion.matches;
+
+const goTo = (index, instant = false) => {
   const target = cards[(index + cards.length) % cards.length];
   if (!target) return;
   const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
   const delta =
     target.getBoundingClientRect().left - track.getBoundingClientRect().left - pad;
-  track.scrollBy({ left: delta, behavior: "smooth" });
+  track.scrollBy({ left: delta, behavior: instant || prefersReduced() ? "auto" : "smooth" });
 };
 
 const currentIndex = () => {
@@ -190,11 +205,24 @@ const currentIndex = () => {
   return best;
 };
 
-const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+const markActive = () => {
+  const i = currentIndex();
+  cards.forEach((card, n) => card.classList.toggle("is-active", n === i));
+};
 
-const advance = (dir) => {
-  if (dir > 0 && atEnd()) track.scrollTo({ left: 0, behavior: "smooth" });
-  else goTo(currentIndex() + dir);
+const advance = (dir, wrap = false) => {
+  const i = currentIndex();
+  let next = i + dir;
+  let instant = false;
+  if (wrap) {
+    if (next < 0 || next >= cards.length) instant = true;
+    next = (next + cards.length) % cards.length;
+  } else {
+    if (next <= 0) autoplayDir = 1;
+    if (next >= cards.length - 1) autoplayDir = -1;
+    next = Math.max(0, Math.min(cards.length - 1, next));
+  }
+  goTo(next, instant);
 };
 
 const stopAutoplay = () => {
@@ -204,31 +232,96 @@ const stopAutoplay = () => {
 
 const startAutoplay = () => {
   stopAutoplay();
-  if (reduceMotion.matches || document.hidden || !inView) return;
+  if (paused || prefersReduced() || document.hidden || !inView || drag) return;
   if (track.scrollWidth <= track.clientWidth + 4) return;
-  autoplayTimer = setInterval(() => advance(1), AUTOPLAY_MS);
+  autoplayTimer = setInterval(() => advance(autoplayDir), AUTOPLAY_MS);
 };
 
 document.querySelectorAll(".speakers__nav .arrow").forEach((btn) => {
   btn.addEventListener("click", () => {
-    advance(Number(btn.dataset.dir));
-    startAutoplay(); // restart the clock so it does not jump straight after
+    advance(Number(btn.dataset.dir), true);
+    startAutoplay();
   });
 });
 
-["mouseenter", "focusin", "pointerdown", "touchstart"].forEach((evt) =>
-  track.addEventListener(evt, stopAutoplay, { passive: true })
-);
-["mouseleave", "focusout", "touchend"].forEach((evt) =>
-  track.addEventListener(evt, startAutoplay, { passive: true })
-);
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+if (canHover.matches) {
+  speakersSection.addEventListener("mouseenter", () => {
+    paused = true;
+    stopAutoplay();
+  });
+  speakersSection.addEventListener("mouseleave", () => {
+    paused = false;
+    startAutoplay();
+  });
+}
+
+track.addEventListener("focusin", stopAutoplay);
+track.addEventListener("focusout", () => {
+  if (!speakersSection.contains(document.activeElement)) startAutoplay();
+});
+
+track.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") {
+    e.preventDefault();
+    advance(1);
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    advance(-1);
+  }
+});
+
+track.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  drag = { id: e.pointerId, x: e.clientX, start: track.scrollLeft, moved: false };
+  track.classList.add("is-dragging");
+  stopAutoplay();
+  try { track.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+});
+
+track.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x;
+  if (Math.abs(dx) > 8) drag.moved = true;
+  if (drag.moved) track.scrollLeft = drag.start - dx;
+});
+
+const endDrag = (e) => {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const moved = drag.moved;
+  drag = null;
+  track.classList.remove("is-dragging");
+  if (moved) {
+    skipClick = true;
+    goTo(currentIndex());
+  }
+  startAutoplay();
+};
+
+track.addEventListener("pointerup", endDrag);
+track.addEventListener("pointercancel", endDrag);
+track.addEventListener("click", (e) => {
+  if (!skipClick) return;
+  e.preventDefault();
+  e.stopPropagation();
+  skipClick = false;
+}, true);
+
+let scrollTick = null;
+track.addEventListener("scroll", () => {
+  if (scrollTick) return;
+  scrollTick = requestAnimationFrame(() => {
+    scrollTick = null;
+    markActive();
+  });
+}, { passive: true });
+markActive();
 
 document.addEventListener("visibilitychange", () =>
   document.hidden ? stopAutoplay() : startAutoplay()
 );
 reduceMotion.addEventListener("change", startAutoplay);
 
-// Only run while the section is actually on screen
 if ("IntersectionObserver" in window) {
   new IntersectionObserver(
     ([entry]) => {
@@ -236,7 +329,7 @@ if ("IntersectionObserver" in window) {
       inView ? startAutoplay() : stopAutoplay();
     },
     { threshold: 0.25 }
-  ).observe(document.getElementById("speakers"));
+  ).observe(speakersSection);
 } else {
   inView = true;
   startAutoplay();
@@ -246,9 +339,16 @@ if ("IntersectionObserver" in window) {
 const form = document.getElementById("subscribeForm");
 const status = document.getElementById("subscribeStatus");
 
+const input = document.getElementById("subscribeEmail");
+
+input.addEventListener("input", () => {
+  if (!status.textContent) return;
+  status.textContent = "";
+  status.classList.remove("is-error");
+});
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  const input = document.getElementById("subscribeEmail");
 
   if (!input.value.trim() || !input.checkValidity()) {
     status.textContent = "Please enter a valid email address.";
@@ -261,6 +361,31 @@ form.addEventListener("submit", (e) => {
   status.classList.remove("is-error");
   form.reset();
 });
+
+// Highlight the nav item for the section currently on screen
+const navLinks = Array.from(document.querySelectorAll(".nav__list a"));
+const spyTargets = navLinks
+  .map((link) => {
+    const id = link.getAttribute("href");
+    return id && id.startsWith("#") ? document.querySelector(id) : null;
+  })
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window && spyTargets.length) {
+  const spy = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (!visible) return;
+      navLinks.forEach((link) => {
+        link.classList.toggle("is-active", link.getAttribute("href") === `#${visible.target.id}`);
+      });
+    },
+    { rootMargin: "-40% 0px -50% 0px", threshold: [0.1, 0.25, 0.5] }
+  );
+  spyTargets.forEach((el) => spy.observe(el));
+}
 
 // Reveal on scroll
 const revealables = document.querySelectorAll(".reveal");
